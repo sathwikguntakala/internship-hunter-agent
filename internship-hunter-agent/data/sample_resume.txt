@@ -1,0 +1,10 @@
+Asha Verma
+asha.verma@example.com
+B.Tech Computer Science (AI), 3rd year
+
+Skills: Python, SQL, Machine Learning, NLP, scikit-learn, Pandas, NumPy, Streamlit, FAISS, RAG, Git
+
+Projects
+Document Chat: a RAG app that answers questions from PDF files, built with Streamlit and FAISS.
+Spam Detector: a text classifier trained with scikit-learn on labelled messages.
+Resume Matcher: compares a resume with job posts using NLP.

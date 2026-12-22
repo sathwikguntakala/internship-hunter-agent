@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internship Hunter</title>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#17212b;--soft:#566473;--line:#d3dae1;--accent:#0b5c8a;--on:#fff;
+--good:#1f7a4d;--warn:#8f5200;--bad:#b03030;--c1:#0b5c8a;--c2:#3f9ac4;--c3:#e0a030;--c4:#8a97a5;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10161c;--panel:#19222b;--ink:#e6ecf2;--soft:#9dabb9;--line:#2e3a46;
+--accent:#6cbbe4;--on:#0b1a24;--good:#6ecb9b;--warn:#e8b25c;--bad:#f08c8c;--c1:#6cbbe4;--c2:#3b84ab;--c3:#e0a030;--c4:#6c7a88}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:20px 24px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+h1{font-size:24px;margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:0 0 10px}h3{font-size:18px;margin:0;line-height:1.3}
+.soft{color:var(--soft);font-size:14px}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;padding:0 24px 40px;max-width:1280px}
+aside{display:grid;gap:16px;align-content:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+label{display:block;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=number],input[type=url],textarea{width:100%;font:inherit;font-size:15px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+textarea{resize:vertical;line-height:1.55}
+.check{display:flex;gap:8px;align-items:center;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.btn{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--accent)}
+.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#run{width:100%;margin-top:12px}
+#trace{margin:0;padding:0;list-style:none;font-size:14px;max-height:300px;overflow:auto}
+#trace li{padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}#trace li:first-child{border:0}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+nav button{background:none;border-color:transparent;color:var(--soft)}
+nav button[aria-selected=true]{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.job{margin-bottom:14px}
+.top{display:flex;justify-content:space-between;gap:16px}
+.score{font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--bg);margin:12px 0 6px}
+.bar i{display:block}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--soft)}
+.key b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.facts{margin:10px 0;font-size:14px;overflow-wrap:anywhere}.facts div{margin:2px 0}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+details{margin-top:10px}summary{cursor:pointer;font-size:14px;color:var(--soft)}
+.desc{white-space:pre-wrap;font-size:14px;max-height:260px;overflow:auto;margin-top:8px}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;max-width:90vw}
+[hidden]{display:none!important}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:0 14px 30px}header{padding:16px 14px}}
+</style>
+</head>
+<body>
+<header><h1>Internship Hunter</h1><span class="soft" id="mode"></span></header>
+<main>
+<aside>
+  <section class="panel"><h2>Your resume</h2>
+    <div id="profile" class="soft">Not added yet.</div>
+    <label for="file">Upload PDF or TXT</label><input type="file" id="file" accept=".pdf,.txt,.md">
+  </section>
+  <form class="panel" id="prefs"><h2>Search</h2>
+    <label for="roles">Roles, separated by commas</label><input type="text" id="roles" required>
+    <div class="two"><div><label for="min">Minimum score</label><input type="number" id="min" min="0" max="100" required></div>
+    <div><label for="max">Letters to draft</label><input type="number" id="max" min="1" max="15" required></div></div>
+    <label class="check"><input type="checkbox" id="intern">Internships only</label>
+    <label class="check"><input type="checkbox" id="paid">Hide unpaid roles</label>
+    <label class="check"><input type="checkbox" id="demo">Use sample jobs (demo)</label>
+    <button class="primary" id="run">Find internships</button>
+  </form>
+  <section class="panel"><h2>Agent activity</h2><ul id="trace"></ul></section>
+</aside>
+<section>
+  <nav role="tablist" id="tabs"></nav>
+  <div id="list"></div>
+  <form id="add" class="panel" hidden><h2>Add a job you found</h2>
+    <p class="soft">Paste a post from Internshala, LinkedIn or a company site. It gets scored and a letter is drafted.</p>
+    <label for="a-title">Job title</label><input type="text" id="a-title" required minlength="2" maxlength="200">
+    <div class="two"><div><label for="a-company">Company</label><input type="text" id="a-company" maxlength="200"></div>
+    <div><label for="a-location">Location</label><input type="text" id="a-location" maxlength="200"></div></div>
+    <label for="a-url">Link</label><input type="url" id="a-url" maxlength="1000">
+    <label for="a-desc">Job description</label><textarea id="a-desc" rows="9" required minlength="30" maxlength="20000"></textarea>
+    <div class="acts"><button class="primary">Score this job</button></div>
+  </form>
+</section>
+</main>
+<div id="msg" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+// Text from job posts is only ever set as textContent, so a post cannot inject HTML.
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter(k=>k!=null));return n};
+let S=null,tab='pending',drafts={},timer,first=true,shown='';
+const TABS=[['pending','To review'],['approved','Approved'],['applied','Applied'],['rejected','Rejected'],['found','Not shortlisted'],['add','Add a job']];
+const PARTS=[['skills','Skills',45,'--c1'],['role','Role',20,'--c2'],['similarity','Resume similarity',20,'--c3'],['location','Location',15,'--c4']];
+
+function say(text){$('msg').textContent=text;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,5000)}
+async function api(path,body,raw){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',body:raw?body:JSON.stringify(body),headers:raw?{}:{'Content-Type':'application/json'}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'That did not work. Check the form and try again.');
+  return d}
+async function act(button,work,done){button.disabled=true;try{await work();if(done)say(done)}catch(e){say(e.message)}finally{button.disabled=false}await load()}
+
+async function load(){
+  clearTimeout(timer);
+  try{S=await api('/api/state');render()}catch(e){say('Cannot reach the server. '+e.message)}
+  timer=setTimeout(load,S?.run?.status==='running'?1200:15000)}
+
+function render(){
+  $('mode').textContent=(S.ai?'AI letters on: '+S.ai:'Template letters. Add LLM_API_KEY for AI planning and letters.')+(S.stats.precision==null?'':` You approved ${S.stats.precision}% of the jobs you decided on.`);
+  const p=S.profile;$('profile').textContent=p?`${p.name||'Name not found on the first line'}. ${p.skills.length} skills found: ${p.skills.join(', ')}`:'Not added yet.';
+  if(first){first=false;$('roles').value=S.prefs.roles.join(', ');$('min').value=S.prefs.min_score;$('max').value=S.prefs.max_drafts;$('intern').checked=S.prefs.internships_only;$('paid').checked=S.prefs.paid_only;$('demo').checked=S.prefs.demo}
+  const busy=S.run?.status==='running';$('run').disabled=busy||!p;$('run').textContent=busy?'Searching…':p?'Find internships':'Add your resume first';
+  const lines=(S.run?.events||[]).map(e=>el('li',{textContent:e.message}));
+  if(S.run?.error)lines.push(el('li',{className:'bad',textContent:S.run.error}));
+  if(S.run?.status==='waiting')lines.push(el('li',{className:'good',textContent:'Paused. Waiting for your decisions.'}));
+  $('trace').replaceChildren(...(lines.length?lines:[el('li',{className:'soft',textContent:'Nothing yet. Each step appears here.'})]));
+  $('tabs').replaceChildren(...TABS.map(([id,name])=>{const n=S.jobs.filter(j=>j.status===id).length;
+    const b=el('button',{type:'button',textContent:id==='add'?name:`${name} (${n})`,onclick:()=>{tab=id;render()}});b.setAttribute('role','tab');b.setAttribute('aria-selected',tab===id);return b}));
+  $('add').hidden=tab!=='add';$('list').hidden=tab==='add';
+  const jobs=S.jobs.filter(j=>j.status===tab),sig=tab+JSON.stringify(jobs);
+  if(sig===shown)return;shown=sig; // keep focus and cursor while polling
+  const empty={pending:'No letters to review. Add your resume and press Find internships.',approved:'Jobs you approve appear here with the letter and apply link.',applied:'Mark a job as applied and it moves here.',rejected:'Nothing rejected.',found:'Jobs that passed the filters but scored lower appear here.'};
+  $('list').replaceChildren(...(jobs.length?jobs.map(card):[el('div',{className:'panel soft',textContent:empty[tab]||''})]));
+  if(jobs.length)$('list').append(el('a',{className:'btn',href:'/api/export.csv',textContent:'Download all as CSV'}))}
+
+function card(j){
+  const url='/api/jobs/'+j.id,bar=el('div',{className:'bar'}),key=el('div',{className:'key'});
+  PARTS.forEach(([k,name,max,c])=>{const i=el('i');i.style.cssText=`width:${j.breakdown[k]}%;background:var(${c})`;bar.append(i);
+    const dot=el('b');dot.style.background=`var(${c})`;key.append(el('span',{},dot,`${name} ${j.breakdown[k]}/${max}`))});
+  const pay={paid:'Pay mentioned'+(j.salary?': '+j.salary:''),unpaid:'Unpaid','not stated':'Pay not stated, ask before applying'}[j.pay];
+  const loc={yes:'Open to India',check:'Check that they accept applicants from India',no:'May not accept applicants from India'}[j.eligibility];
+  const facts=el('div',{className:'facts'},
+    el('div',{textContent:'You have: '+(j.matched.join(', ')||'no listed skills found')}),
+    j.missing.length?el('div',{textContent:'Missing: '+j.missing.join(', ')}):null,
+    el('div',{className:j.pay==='paid'?'good':j.pay==='unpaid'?'bad':'warn',textContent:pay}),
+    el('div',{className:j.eligibility==='yes'?'good':j.eligibility==='no'?'bad':'warn',textContent:loc}));
+  const link=(cls,text)=>j.url?el('a',{className:'btn '+cls,href:j.url,target:'_blank',rel:'noopener noreferrer',textContent:text}):null;
+  const c=el('article',{className:'panel job'},
+    el('div',{className:'top'},el('div',{},el('h3',{textContent:j.title}),el('div',{className:'soft',textContent:[j.company,j.location,'Source: '+j.source].filter(Boolean).join(' · ')})),el('div',{className:'score',textContent:Math.round(j.score),title:'Match score out of 100'})),bar,key,facts);
+  if(j.letter){
+    const t=el('textarea',{rows:12,value:drafts[j.id]??j.letter,readOnly:j.status!=='pending'});t.setAttribute('aria-label','Cover letter for '+j.title);
+    t.oninput=()=>drafts[j.id]=t.value;c.append(t);
+    if(j.warnings.length)c.append(el('div',{className:'facts warn',textContent:'Check this letter. It mentions skills not found in your resume: '+j.warnings.join(', ')}));
+    const acts=el('div',{className:'acts'});
+    if(j.status==='pending'){
+      const decide=(action,text)=>e=>act(e.target,async()=>{await api(url+'/decision',{action,letter:t.value});delete drafts[j.id]},text);
+      acts.append(el('button',{className:'primary',textContent:'Approve',onclick:decide('approve','Approved. Nothing was sent. Apply from the Approved tab.')}),el('button',{textContent:'Reject',onclick:decide('reject','Rejected.')}));
+      if(S.ai){const f=el('input',{type:'text',placeholder:'For example: mention my RAG project first',maxLength:500});f.setAttribute('aria-label','What to change');
+        c.append(el('label',{textContent:'Ask for a change'}),f);
+        acts.append(el('button',{textContent:'Rewrite',onclick:e=>act(e.target,async()=>{await api(url+'/decision',{action:'redraft',feedback:f.value});delete drafts[j.id]},'New draft ready.')}))}
+      acts.append(...[link('','View post')].filter(Boolean))
+    }else{
+      acts.append(el('button',{textContent:'Copy letter',onclick:async()=>{try{await navigator.clipboard.writeText(j.letter);say('Letter copied.')}catch{t.select();say('Press Ctrl+C to copy.')}}}));
+      if(j.status==='approved')acts.append(...[link('primary','Open and apply'),el('button',{textContent:'Mark as applied',onclick:e=>act(e.target,()=>api(url+'/applied',{}),'Moved to Applied.')})].filter(Boolean))}
+    c.append(acts)
+  }else if(j.url)c.append(el('div',{className:'acts'},link('','View post')));
+  c.append(el('details',{},el('summary',{textContent:'Job description'}),el('div',{className:'desc',textContent:j.description})));
+  return c}
+
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=new FormData();d.append('file',f);try{await api('/api/resume',d,true);say('Resume added.')}catch(x){say(x.message)}e.target.value='';load()};
+$('prefs').onsubmit=e=>{e.preventDefault();tab='pending';act($('run'),()=>api('/api/runs',{roles:$('roles').value.split(',').map(s=>s.trim()).filter(Boolean),min_score:+$('min').value,max_drafts:+$('max').value,internships_only:$('intern').checked,paid_only:$('paid').checked,demo:$('demo').checked}))};
+$('add').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>{await api('/api/jobs/import',{title:$('a-title').value,company:$('a-company').value,url:$('a-url').value,location:$('a-location').value,description:$('a-desc').value});e.target.reset();tab='pending'},'Scoring this job.')};
+load();
+</script>
+</body>
+</html>
