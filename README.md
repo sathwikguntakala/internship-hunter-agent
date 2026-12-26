@@ -39,6 +39,8 @@ flowchart LR
 You need Python 3.12 or 3.13.
 
 ```bash
+git clone https://github.com/sathwikguntakala/internship-hunter-agent.git
+cd internship-hunter-agent
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 # source .venv/bin/activate     # Mac or Linux
